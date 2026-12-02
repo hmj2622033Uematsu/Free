@@ -170,34 +170,33 @@ void TargetSystem::Update()
 // 対象の描画
 void TargetSystem::Draw()
 {
-	// 対象選択ウィンドウ
-	DrawBox(0, 400, 960, 640, GetColor(20, 30, 42), true);
-
-	DrawString(20, 450, "TARGET", GetColor(180, 210, 230));
+	// タイトル
+	DrawString(55, 465, "TARGET", GetColor(180, 210, 230));
 
 	// 対象一覧
 	for (int i = 0; i < targetCount; i++)
 	{
-		int x = 30;
-		int y = 520 + i * 35;
+		// 縦に表示
+		int x = 50;
+		int y = 490 + i * 35;
 
 		unsigned int color;
 
 		if (i == selectTarget)
 		{
-			color = GetColor(0, 128, 0);
+			color = GetColor(0, 175, 204);
 		}
 		else
 		{
-			color = GetColor(220, 230, 240);
+			color = GetColor(255, 255, 255);
 		}
 
 		DrawString(x, y, targets[i], color);
 
 		// 操作説明
-		DrawString(480, 450, "↑↓ : 選択", GetColor(180, 210, 230));
-		DrawString(480, 475, "ENTER : 決定", GetColor(180, 210, 230));
-		DrawString(480, 500, "ESC : 戻る", GetColor(180, 210, 230));
+		DrawString(480, 475, "↑↓ : 選択", GetColor(180, 210, 230));
+		DrawString(480, 500, "ENTER : 決定", GetColor(180, 210, 230));
+		DrawString(480, 525, "ESC : 戻る", GetColor(180, 210, 230));
 	}
 };
 

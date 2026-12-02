@@ -42,17 +42,14 @@ void CommandSystem::Update()
 
 void CommandSystem::Draw()
 {
-	// コマンド表示ウィンドウ
-	DrawBox(0, 400, 960, 640, GetColor(20, 30, 42), true);
-
 	// コマンドタイトル
-	DrawString(20, 450, "COMMAND", GetColor(180, 210, 230));
+	DrawString(55, 465, "COMMAND", GetColor(180, 210, 230));
 
 	// コマンドを描画
 	for (int i = 0; i < CommandCount; i++)
 	{
 		//３列２行
-		int x = 30 + (i % 3) * 200;
+		int x = 60 + (i % 3) * 200;
 		int y = 500 + (i / 3) * 45;
 
 		//選択中の色
@@ -61,18 +58,18 @@ void CommandSystem::Draw()
 
 		if (i == selectCommand)
 		{
-			color = GetColor(0, 128, 0);
+			color = GetColor(0, 175, 204);
 		}
 		else
 		{
-			color = GetColor(220, 230, 240);
+			color = GetColor(255, 255, 255);
 		}
 
 		// コマンド文字
 		DrawString(x, y, commands[i], color);
 	}
 	// 操作説明
-	DrawString(480, 450, "←→ : 選択", GetColor(180, 210, 230));
+	DrawString(480, 575, "←→ : 選択", GetColor(255, 255, 255));
 }
 
 void CommandSystem::ResetKeyState()

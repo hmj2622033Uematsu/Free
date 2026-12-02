@@ -16,6 +16,9 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	SetBackgroundColor(0, 0, 0); // 背景色の指定
 	SetDrawScreen(DX_SCREEN_BACK); // 描画面を裏画面にする
 
+	// UI画像
+	int frame = LoadGraph("image/UIFrame.png");
+
 	// インスタンス
 	CommandSystem command;
 	TargetSystem target;
@@ -32,6 +35,7 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	{
 		
 		ClearDrawScreen(); // 画面をクリアする
+		DrawGraph(0, 0, frame, true); // UIフレームを描画
 
 		// メッセージ画面
 		if (messageMode)
@@ -73,11 +77,11 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 			// コマンド描画
 			command.Draw();
 
-			// 前回決定した対象を表示
-			if (selectedTargetName != nullptr)
-			{
-				DrawString(30, 410, selectedTargetName, GetColor(255, 255, 255));
-			}
+			//// 前回決定した対象を表示
+			//if (selectedTargetName != nullptr)
+			//{
+			//	DrawString(30, 410, selectedTargetName, GetColor(255, 255, 255));
+			//}
 		}
 		// 対象選択画面
 		else
@@ -124,7 +128,7 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 		if (ProcessMessage() == -1) break; // Windowsから情報を受け取りエラーが起きたら終了
 		//if (CheckHitKey(KEY_INPUT_ESCAPE) == 1) break; // ESCキーが押されたら終了
 	}
-
+	DeleteGraph(frame); // 解放（リリース）解放してやったぜ恐怖からな
 	DxLib_End(); // DXライブラリ使用の終了処理
 	return 0; // ソフトの終了
 }

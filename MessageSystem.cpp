@@ -75,14 +75,11 @@ void MessageSystem::Draw()
 {
 	if (finished)return;
 
-	// メッセージウィンドウ
-	DrawBox(0, 400, 960, 640, GetColor(20, 30, 42), true);
-
 	// メッセージ表示
-	DrawString(30, 440, currentMessage, GetColor(255, 255, 255));
+	DrawString(60, 485, currentMessage, GetColor(255, 255, 255));
 
 	// 説明
-	DrawString(820, 590, "Enter: 進む", GetColor(180, 180, 180));
+	DrawString(570, 575, "ENTER : 進む", GetColor(255, 255, 255));
 }
 
 // メッセージ終了確認
