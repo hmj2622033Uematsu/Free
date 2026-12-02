@@ -2,6 +2,7 @@
 #include <string>
 #include "CommandSystem.h"
 #include "TargetSystem.h"
+#include "MessageSystem.h"
 
 const int WIDTH = 960, HEIGHT = 640; // ウィンドウの幅と高さのピクセル数
 
@@ -15,12 +16,14 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	SetBackgroundColor(0, 0, 0); // 背景色の指定
 	SetDrawScreen(DX_SCREEN_BACK); // 描画面を裏画面にする
 
-	// 
+	// インスタンス
 	CommandSystem command;
 	TargetSystem target;
+	MessageSystem message;
 
 	// 画面状態
 	bool targetMode = false;
+	bool messageMode = false;
 
 	// 最後に決定した対象
 	const char* selectedTargetName = nullptr;
@@ -30,7 +33,26 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 		
 		ClearDrawScreen(); // 画面をクリアする
 
-		if (!targetMode)
+		// メッセージ画面
+		if (messageMode)
+		{
+			// メッセージ更新
+			message.Update();
+
+			// メッセージ描画
+			message.Draw();
+
+			// メッセージ終了
+			if (message.IsFinished())
+			{
+				messageMode = false;
+
+				// コマンドシステムのキー状態をリセット
+				command.ResetKeyState();
+			}
+		}
+		// コマンド画面
+		else if (!targetMode)
 		{
 			// コマンド更新
 			command.Update();
@@ -57,6 +79,7 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 				DrawString(30, 410, selectedTargetName, GetColor(255, 255, 255));
 			}
 		}
+		// 対象選択画面
 		else
 		{
 			// 対象更新
@@ -75,27 +98,24 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 				command.ResetKeyState();
 			}
 
-			// Enterで対象設定
+			// Enterで対象決定
 			if (target.IsDecided())
 			{
+				//選択した対象名を取得
 				selectedTargetName = target.GetSelectedTargetName();
-				//コマンド選択画面へ戻る
+
+				// メッセージを設定
+				message.SetMessage(command.GetSelectCommand(), selectedTargetName);
+
+				// メッセージ画面へ切り替え
+				messageMode = true;
 				targetMode = false;
 
-				// 対象システムの状態をリセット
+				// 各システムの状態をリセット
 				target.Reset();
-
-				// コマンドシステムのキー状態をリセット
 				command.ResetKeyState();
 			}
-			// 対象描画
-			if (targetMode)
-			{
-				target.Draw();
-			}
-
-			//debug
-			DrawFormatString(10, 10, GetColor(255, 255, 0), "ESC:%d CANCEL:%d", CheckHitKey(KEY_INPUT_ESCAPE), target.IsCanceled());
+			target.Draw();
 
 		}
 
