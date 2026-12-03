@@ -2,55 +2,141 @@
 #include "MessageSystem.h"
 #include <string.h>
 
+// 
 MessageSystem::MessageSystem()
 {
-	currentMessage = "";
+	lineCount = 0;
+	currentPage = 0;
+
 	enterKeyPrev = false;
 	finished = true;
+}
+
+// メッセージを設定する補助関数
+void MessageSystem::SetLines(const char* lines[], int count)
+{
+	lineCount = count;
+
+	if (lineCount > MAX_LINES)
+	{
+		lineCount = MAX_LINES;
+	}
+
+	for (int i = 0; i < lineCount; i++)
+	{
+		messageLines[i] = lines[i];
+	}
+
+	currentPage = 0;
+	finished = false;
+
+	// 決定時のEnter長押しを防ぐ
+	enterKeyPrev = CheckHitKey(KEY_INPUT_RETURN);
 }
 
 // メッセージを設定
 void MessageSystem::SetMessage(int commandIndex, const char* targetName)
 {
-	finished = false;
-
-	// Enterキーの長押し防止
-	enterKeyPrev = CheckHitKey(KEY_INPUT_RETURN);
-
 	// コマンドと対象に応じて文章を変更
 	if (commandIndex == 0) // 見る
 	{
-		if (strcmp(targetName, "駅のホーム") == 0) currentMessage = "雪が静かに降り続けている。";
-		else if (strcmp(targetName, "周囲の雪") == 0) currentMessage = "一面が白い雪に覆われている。";
-		else if (strcmp(targetName, "待合室") == 0) currentMessage = "誰もいない静かな待合室だ。";
+		if (strcmp(targetName, "駅のホーム") == 0)
+		{
+			const char* lines[] =
+			{
+				"雪が静かに降り注いでいる。"
+			};
+			SetLines(lines, 1);
+		}
+		else if (strcmp(targetName, "周囲の雪") == 0)
+		{
+			const char* lines[] =
+			{
+				"周囲は一面の銀世界だ。",
+				"足跡一つない雪が広がっている。",
+			};
+			SetLines(lines, 2);
+		}
+		else if (strcmp(targetName, "待合室") == 0)
+		{
+			const char* lines[] =
+			{
+				"誰もいない静かな待合室だ。"
+			};
+			SetLines(lines, 1);
+		}
 	}
 	else if (commandIndex == 1) // 調べる
 	{
-		if (strcmp(targetName, "掲示板") == 0) currentMessage = "古い掲示物が残されている。";
-		else if (strcmp(targetName, "ベンチ") == 0) currentMessage = "薄く雪が積もっている。";
-		else if (strcmp(targetName, "古い時計") == 0) currentMessage = "時計の針は止まっている";
+		if (strcmp(targetName, "掲示板") == 0)
+		{
+			const char* lines[] =
+			{
+				"色褪せた紙が何枚も貼られている。",
+				"",
+				"",
+				"そのほとんどは、文字が読めない。"
+			};
+			SetLines(lines, 4);
+		}
+		else if (strcmp(targetName, "ベンチ") == 0)
+		{
+			const char* lines[] =
+			{
+				"深く雪が積もっている。"
+			};
+			SetLines(lines, 1);
+		}
+		else if (strcmp(targetName, "古い時計") == 0)
+		{
+			const char* lines[] =
+			{
+				"時計の針は止まっている。"
+			};
+			SetLines(lines, 1);
+		}
 	}
 	else if (commandIndex == 2) // 話す
 	{
-		currentMessage = "彼女は静かにこちらを見つめている。";
+		const char* lines[] =
+		{
+			"静かにこちらを見つめている。"
+		};
+		SetLines(lines, 1);
 	}
 	else if (commandIndex == 3) // 移動
 	{
-		currentMessage = "その場所へ移動した。";
+		const char* lines[] =
+		{
+			"その場所へ移動した。。"
+		};
+		SetLines(lines, 1);
 	}
 	else if (commandIndex == 4) // 持ち物
 	{
-		currentMessage = "それを手に取って眺めた。";
+		const char* lines[] =
+		{
+			"それを手に取って眺めた。"
+		};
+		SetLines(lines, 1);
 	}
 	else if (commandIndex == 5) // 考える
 	{
-		currentMessage = "ここで何が起きたのだろう...";
+		const char* lines[] =
+		{
+			"ここで何が起こったのだろう...。"
+		};
+		SetLines(lines, 1);
 	}
 
 	// 該当する文章がなかった場合
-	if (currentMessage == "")
+	if (finished)
 	{
-		currentMessage = "何も起こらなかった。";
+		const char* lines[] =
+		{
+			"何も起こらなかった。"
+		};
+		SetLines(lines, 1);
 	}
 
 
@@ -63,9 +149,21 @@ void MessageSystem::Update()
 
 	bool enterKeyNow = CheckHitKey(KEY_INPUT_RETURN);
 
+	// Enterを押した瞬間だけ判定
 	if (enterKeyNow && !enterKeyPrev)
 	{
-		finished = true;
+		int pageCount = (lineCount + 2) / 3;
+
+		// 次のページがある場合
+		if (currentPage + 1 < pageCount)
+		{
+			currentPage++;
+		}
+		// 最後のページなら終了
+		else
+		{
+			finished = true;
+		}
 	}
 	enterKeyPrev = enterKeyNow;
 }
@@ -75,11 +173,30 @@ void MessageSystem::Draw()
 {
 	if (finished)return;
 
-	// メッセージ表示
-	DrawString(60, 485, currentMessage, GetColor(255, 255, 255));
+	// 現在のページのメッセージ表示
+	int startLine = currentPage * 3;
 
-	// 説明
-	DrawString(570, 575, "ENTER : 進む", GetColor(255, 255, 255));
+	for (int i = 0; i < 3; i++)
+	{
+		int lineIndex = startLine + i;
+
+		if (lineIndex < lineCount)
+		{
+			DrawString(60, 485 + i * 28, messageLines[lineIndex], GetColor(255, 255, 255));
+		}
+	}
+
+	// 操作説明
+	int pageCount = (lineCount + 2) / 3;
+
+	if (currentPage + 1 < pageCount)
+	{
+		DrawString(560, 575, "ENTER: 進む", GetColor(255, 255, 255));
+	}
+	else
+	{
+		DrawString(560, 575, "ENTER: 閉じる", GetColor(255, 255, 255));
+	}
 }
 
 // メッセージ終了確認

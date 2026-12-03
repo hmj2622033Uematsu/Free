@@ -69,7 +69,7 @@ void CommandSystem::Draw()
 		DrawString(x, y, commands[i], color);
 	}
 	// 操作説明
-	DrawString(480, 575, "←→ : 選択", GetColor(255, 255, 255));
+	DrawString(550, 575, "←→ : 選択", GetColor(255, 255, 255));
 }
 
 void CommandSystem::ResetKeyState()

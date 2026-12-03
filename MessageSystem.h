@@ -1,13 +1,20 @@
-#pragma once
+﻿#pragma once
 
 class MessageSystem
 {
 private:
-	const char* currentMessage;
+	// メッセージを保存する配列
+	static const int MAX_LINES = 12;
+	const char* messageLines[MAX_LINES];
+
+	int lineCount;
+	int currentPage;
 
 	bool enterKeyPrev;
 	bool finished;
 
+	// メッセージを設定する補助関数
+	void SetLines(const char* lines[], int count);
 public:
 	MessageSystem();
 
