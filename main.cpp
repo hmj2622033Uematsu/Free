@@ -1,5 +1,5 @@
 #include "DxLib.h"
-#include <string>
+#include <cstring>
 #include "CommandSystem.h"
 #include "TargetSystem.h"
 #include "MessageSystem.h"
@@ -19,6 +19,13 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	// UI画像
 	int frame = LoadGraph("image/UIFrame.png");
 
+	// 背景画像
+	int station = LoadGraph("image/Station.png");
+	int waitingRoom = LoadGraph("image/WaitingRoom.png");
+
+	// 最初の背景
+	int backGroundHandle = station;
+
 	// インスタンス
 	CommandSystem command;
 	TargetSystem target;
@@ -33,8 +40,9 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 
 	while (1) // メインループ
 	{
-		
+
 		ClearDrawScreen(); // 画面をクリアする
+		DrawExtendGraph(35, 30, 683, 438, backGroundHandle, true); // 背景を描画
 		DrawGraph(0, 0, frame, true); // UIフレームを描画
 
 		// メッセージ画面
@@ -107,6 +115,20 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 			{
 				//選択した対象名を取得
 				selectedTargetName = target.GetSelectedTargetName();
+
+				// 移動の場合背景を変更
+				if (command.GetSelectCommand() == 3)
+				{
+					if (strcmp(selectedTargetName, "待合室") == 0)
+					{
+						backGroundHandle = waitingRoom;
+					}
+					if (strcmp(selectedTargetName, "駅の外") == 0)
+					{
+						backGroundHandle = station;
+					}
+					
+				}
 
 				// メッセージを設定
 				message.SetMessage(command.GetSelectCommand(), selectedTargetName);
