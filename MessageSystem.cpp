@@ -40,7 +40,7 @@ void MessageSystem::SetMessage(int commandIndex, const char* targetName)
 	// コマンドと対象に応じて文章を変更
 	if (commandIndex == 0) // 見る
 	{
-		if (strcmp(targetName, "駅のホーム") == 0)
+		if (strcmp(targetName, "駅のホーム") == 0) // 駅
 		{
 			const char* lines[] =
 			{
@@ -65,6 +65,37 @@ void MessageSystem::SetMessage(int commandIndex, const char* targetName)
 			};
 			SetLines(lines, 1);
 		}
+		else if (strcmp(targetName, "ベンチ") == 0) // 待合室
+		{
+			const char* lines[] =
+			{
+				"どこにでもあるようなベンチだ。"
+			};
+			SetLines(lines, 1);
+		}
+		if (strcmp(targetName, "自販機") == 0)
+		{
+			const char* lines[] =
+			{
+				"古びた自動販売機が置かれている。",
+				"",
+				"",
+				"外装は少し錆びつき、商品を照らすランプもいくつか消えている。"
+			};
+			SetLines(lines, 4);
+		}
+		else if (strcmp(targetName, "時刻表") == 0)
+		{
+			const char* lines[] =
+			{
+				"古びた時刻表がぽつんと掲示されている。",
+				"",
+				"",
+				"紙は凍り付き、端のほうは風雪によって破れかけている。",
+				"記載された時刻の大半は雪や汚れで読み取れない。"
+			};
+			SetLines(lines, 5);
+		}
 	}
 	else if (commandIndex == 1) // 調べる
 	{
@@ -79,7 +110,7 @@ void MessageSystem::SetMessage(int commandIndex, const char* targetName)
 			};
 			SetLines(lines, 4);
 		}
-		else if (strcmp(targetName, "ベンチ") == 0)
+		else if (strcmp(targetName, "古いベンチ") == 0)
 		{
 			const char* lines[] =
 			{

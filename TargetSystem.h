@@ -4,6 +4,9 @@ class TargetSystem
 {
 private:
 
+	// 場所の状態
+	int currentPlace;
+
 	// 選択できる対象
 	const char** targets;
 	// 対象の数
@@ -25,6 +28,9 @@ private:
 public:
 	// 
 	TargetSystem();
+
+	// 場所の変更
+	void SetPlace(int place);
 
 	// コマンドに応じた対象を設定
 	void SetTargets(int commandIndex);
@@ -50,4 +56,11 @@ public:
 
 	// 選択中の対象名を取得
 	const char* GetSelectedTargetName();
+};
+
+// 場所番号
+enum
+{
+	PLACE_STATION,
+	PLACE_WAITINGROOM
 };

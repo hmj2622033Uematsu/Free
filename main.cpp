@@ -122,10 +122,12 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 					if (strcmp(selectedTargetName, "ë“çáé∫") == 0)
 					{
 						backGroundHandle = waitingRoom;
+						target.SetPlace(PLACE_WAITINGROOM);
 					}
-					if (strcmp(selectedTargetName, "âwÇÃäO") == 0)
+					if (strcmp(selectedTargetName, "âw") == 0)
 					{
 						backGroundHandle = station;
+						target.SetPlace(PLACE_STATION);
 					}
 					
 				}

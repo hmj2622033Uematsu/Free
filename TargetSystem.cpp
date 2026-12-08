@@ -15,7 +15,7 @@ const char* lookTargets[] =
 const char* searchTargets[] =
 {
 	"掲示板",
-	"ベンチ",
+	"古いベンチ",
 	"古い時計"
 };
 
@@ -29,7 +29,7 @@ const char* talkTargets[] =
 const char* moveTargets[] =
 {
 	"待合室",
-	"駅の外"
+	"駅"
 };
 
 // 4 持ち物
@@ -44,6 +44,21 @@ const char* thinkTargets[] =
 {
 	"この駅について",
 	"幸について"
+};
+
+// 待合室で見る
+const char* waitingRoomLookTargets[] =
+{
+	"自販機",
+	"ベンチ",
+	"時刻表"
+};
+// 駅で見る
+const char* stationLookTargets[] =
+{
+	"駅のホーム",
+	"周囲の雪",
+	"待合室"
 };
 
 
@@ -62,6 +77,8 @@ TargetSystem::TargetSystem()
 
 	decision = false;
 	cancel = false;
+
+	currentPlace = PLACE_STATION;
 }
 
 // 対象を設定
@@ -72,8 +89,19 @@ void TargetSystem::SetTargets(int commandIndex)
 	switch (commandIndex)
 	{
 	case 0:
-		targets = lookTargets;
-		targetCount = 3;
+		// 現在地によって対象を変更
+		switch (currentPlace)
+		{
+		case PLACE_STATION:
+			targets = stationLookTargets;
+			targetCount = 3;
+			break;
+
+		case PLACE_WAITINGROOM:
+			targets = waitingRoomLookTargets;
+			targetCount = 3;
+			break;
+		}
 		break;
 
 	case 1:
@@ -239,4 +267,10 @@ const char* TargetSystem::GetSelectedTargetName()
 	}
 
 	return targets[selectTarget];
+}
+
+// 場所を変更
+void TargetSystem::SetPlace(int place)
+{
+	currentPlace = place;
 }
