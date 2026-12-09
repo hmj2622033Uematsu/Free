@@ -31,9 +31,10 @@ public:
 
 	// 場所の変更
 	void SetPlace(int place);
+	int GetCurrentPlace();
 
 	// コマンドに応じた対象を設定
-	void SetTargets(int commandIndex);
+	void SetTargets(int commandIndex, bool eventTrigger);
 
 	// 対象の更新
 	void Update();
@@ -62,5 +63,6 @@ public:
 enum
 {
 	PLACE_STATION,
-	PLACE_WAITINGROOM
+	PLACE_WAITINGROOM,
+	PLACE_OUTSIDE
 };

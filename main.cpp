@@ -22,9 +22,10 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	// 背景画像
 	int station = LoadGraph("image/Station.png");
 	int waitingRoom = LoadGraph("image/WaitingRoom.png");
+	int outside = LoadGraph("image/Outside.png");
 
 	// 最初の背景
-	int backGroundHandle = station;
+	int backGroundHandle = outside;
 
 	// インスタンス
 	CommandSystem command;
@@ -73,7 +74,7 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 			if (command.IsDecided())
 			{
 				// 選択したコマンドに対応する対象を設定
-				target.SetTargets(command.GetSelectCommand());
+				target.SetTargets(command.GetSelectCommand(), message.IsEventTrigger());
 
 				// 対象選択画面へ切り替え
 				targetMode = true;
@@ -119,21 +120,26 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 				// 移動の場合背景を変更
 				if (command.GetSelectCommand() == 3)
 				{
-					if (strcmp(selectedTargetName, "待合室") == 0)
+					if (strcmp(selectedTargetName, "駅のホーム") == 0)
+					{
+						backGroundHandle = station;
+						target.SetPlace(PLACE_STATION);
+					}
+					else if (strcmp(selectedTargetName, "待合室") == 0)
 					{
 						backGroundHandle = waitingRoom;
 						target.SetPlace(PLACE_WAITINGROOM);
 					}
-					if (strcmp(selectedTargetName, "駅") == 0)
+					else if (strcmp(selectedTargetName, "駅の外") == 0)
 					{
-						backGroundHandle = station;
-						target.SetPlace(PLACE_STATION);
+						backGroundHandle = outside;
+						target.SetPlace(PLACE_OUTSIDE);
 					}
 					
 				}
 
 				// メッセージを設定
-				message.SetMessage(command.GetSelectCommand(), selectedTargetName);
+				message.SetMessage(target.GetCurrentPlace(), command.GetSelectCommand(), selectedTargetName);
 
 				// メッセージ画面へ切り替え
 				messageMode = true;

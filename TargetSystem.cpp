@@ -3,48 +3,60 @@
 
 // 対象一覧
 
-// 0 見る
-const char* lookTargets[] =
-{
-	"駅のホーム",
-	"周囲の雪",
-	"待合室"
-};
+//// 0 見る
+//const char* lookTargets[] =
+//{
+//	"駅のホーム",
+//	"周囲の雪",
+//	"待合室"
+//};
+//
+//// 1 調べる
+//const char* searchTargets[] =
+//{
+//	"掲示板",
+//	"古いベンチ",
+//	"古い時計"
+//};
 
-// 1 調べる
-const char* searchTargets[] =
-{
-	"掲示板",
-	"古いベンチ",
-	"古い時計"
-};
-
-// 2 話す
+// 話す
 const char* talkTargets[] =
 {
-	"幸"
+	"白瀬雪乃"
 };
 
-// 3 移動
-const char* moveTargets[] =
+// 駅のホームから移動
+const char* stationMoveTargets[] =
 {
 	"待合室",
-	"駅"
+	"駅の外"
 };
-
-// 4 持ち物
-const char* itemTargets[] =
+// 待合室から移動
+const char* waitingRoomMoveTargets[] =
 {
-	"懐中時計",
-	"宛先"
+	"駅のホーム",
+	"駅の外"
 };
-
-// 5 考える
-const char* thinkTargets[] =
+// 駅の外から移動
+const char* outsideMoveTargets[] =
 {
-	"この駅について",
-	"幸について"
+	"待合室",
+	"駅のホーム"
 };
+//
+//// 4 持ち物
+//const char* itemTargets[] =
+//{
+//	"懐中時計",
+//	"宛先"
+//};
+//
+//// 5 考える
+//const char* thinkTargets[] =
+//{
+//	"この駅について",
+//	"幸について"
+//};
 
 // 待合室で見る
 const char* waitingRoomLookTargets[] =
@@ -53,13 +65,40 @@ const char* waitingRoomLookTargets[] =
 	"ベンチ",
 	"時刻表"
 };
+// 待合室で調べる
+const char* waitingRoomSearchTargets[] =
+{
+	"自販機",
+	"掲示板",
+	"時刻表"
+};
 // 駅で見る
 const char* stationLookTargets[] =
 {
-	"駅のホーム",
+	"線路",
 	"周囲の雪",
 	"待合室"
 };
+// 駅で調べる
+const char* stationSearchTargets[] =
+{
+	"駅名標",
+	"雪の上の足跡",
+	"古い時計"
+};
+// 駅の外で見る
+const char* outsideLookTargets[] =
+{
+	"雪に埋もれた道路",
+	"駅舎"
+};
+// 駅の外で調べる
+const char* outsideSearchTargets[] =
+{
+	"雪に埋もれた看板",
+	"街灯"
+};
+
 
 
 // コンストラクタ
@@ -78,17 +117,17 @@ TargetSystem::TargetSystem()
 	decision = false;
 	cancel = false;
 
-	currentPlace = PLACE_STATION;
+	currentPlace = PLACE_OUTSIDE; // 初期位置
 }
 
 // 対象を設定
-void TargetSystem::SetTargets(int commandIndex)
+void TargetSystem::SetTargets(int commandIndex, bool eventTrigger)
 {
 	selectTarget = 0;
 
 	switch (commandIndex)
 	{
-	case 0:
+	case 0: // 見る
 		// 現在地によって対象を変更
 		switch (currentPlace)
 		{
@@ -101,33 +140,75 @@ void TargetSystem::SetTargets(int commandIndex)
 			targets = waitingRoomLookTargets;
 			targetCount = 3;
 			break;
+		case PLACE_OUTSIDE:
+			targets = outsideLookTargets;
+			targetCount = 2;
+			break;
 		}
 		break;
 
-	case 1:
-		targets = searchTargets;
-		targetCount = 3;
+	case 1: // 調べる
+		switch (currentPlace)
+		{
+		case PLACE_STATION:
+			targets = stationSearchTargets;
+			targetCount = 3;
+			break;
+
+		case PLACE_WAITINGROOM:
+			targets = waitingRoomSearchTargets;
+			targetCount = 3;
+			break;
+		case PLACE_OUTSIDE:
+			targets = outsideSearchTargets;
+			targetCount = 2;
+			break;
+		}
 		break;
 
-	case 2:
-		targets = talkTargets;
-		targetCount = 1;
+	case 2: // 話す
+		if (currentPlace == PLACE_WAITINGROOM && eventTrigger)
+		{
+			// 足跡イベントを見た後、待合室に現れる
+			targets = talkTargets;
+			targetCount = 1;
+		}
+		else
+		{
+			// まだ誰もいない
+			targets = nullptr;
+			targetCount = 0;
+		}
 		break;
 
-	case 3:
-		targets = moveTargets;
-		targetCount = 2;
+	case 3: // 移動
+		switch (currentPlace)
+		{
+		case PLACE_STATION:
+			targets = stationMoveTargets;
+			targetCount = 2;
+			break;
+
+		case PLACE_WAITINGROOM:
+			targets = waitingRoomMoveTargets;
+			targetCount = 2;
+			break;
+		case PLACE_OUTSIDE:
+			targets = outsideMoveTargets;
+			targetCount = 2;
+			break;
+		}
 		break;
 
-	case 4:
-		targets = itemTargets;
-		targetCount = 2;
-		break;
+	//case 4:
+	//	targets = itemTargets;
+	//	targetCount = 2;
+	//	break;
 
-	case 5:
-		targets = thinkTargets;
-		targetCount = 2;
-		break;
+	//case 5:
+	//	targets = thinkTargets;
+	//	targetCount = 2;
+	//	break;
 		
 	default:
 		targets = nullptr;
@@ -273,4 +354,8 @@ const char* TargetSystem::GetSelectedTargetName()
 void TargetSystem::SetPlace(int place)
 {
 	currentPlace = place;
+}
+int TargetSystem::GetCurrentPlace() // 現在地を取得
+{
+	return currentPlace;
 }

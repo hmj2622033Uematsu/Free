@@ -1,5 +1,6 @@
 ﻿#include "DxLib.h"
 #include "MessageSystem.h"
+#include "TargetSystem.h"
 #include <string.h>
 
 // 
@@ -35,105 +36,278 @@ void MessageSystem::SetLines(const char* lines[], int count)
 }
 
 // メッセージを設定
-void MessageSystem::SetMessage(int commandIndex, const char* targetName)
+void MessageSystem::SetMessage(int place, int commandIndex, const char* targetName)
 {
 	// コマンドと対象に応じて文章を変更
 	if (commandIndex == 0) // 見る
 	{
-		if (strcmp(targetName, "駅のホーム") == 0) // 駅
+		bool messageFound = false; // 既読
+
+		// 駅のホームで見る
+		if (place == PLACE_STATION)
 		{
-			const char* lines[] =
+			if (strcmp(targetName, "線路") == 0)
 			{
-				"雪が静かに降り注いでいる。"
-			};
-			SetLines(lines, 1);
+				const char* lines[] =
+				{
+					"雪に覆われている。"
+				};
+				SetLines(lines, 1);
+				messageFound = true;
+			}
+			else if (strcmp(targetName, "周囲の雪") == 0)
+			{
+				const char* lines[] =
+				{
+					"周囲は一面の銀世界だ。"
+				};
+				SetLines(lines, 1);
+			}
+			else if (strcmp(targetName, "待合室") == 0)
+			{
+				const char* lines[] =
+				{
+					"誰もいない静かな待合室だ。"
+				};
+				SetLines(lines, 1);
+			}
 		}
-		else if (strcmp(targetName, "周囲の雪") == 0)
+		// 待合室で見る
+		else if (place == PLACE_WAITINGROOM)
 		{
-			const char* lines[] =
+			if (strcmp(targetName, "自販機") == 0)
 			{
-				"周囲は一面の銀世界だ。",
-				"足跡一つない雪が広がっている。",
-			};
-			SetLines(lines, 2);
+				const char* lines[] =
+				{
+					"古びた自動販売機が置かれている。",
+					"",
+					"",
+					"外装は少し錆びつき、商品を照らすランプもいくつか消えている。"
+				};
+				SetLines(lines, 4);
+			}
+			else if (strcmp(targetName, "ベンチ") == 0)
+			{
+				const char* lines[] =
+				{
+					"どこにでもあるようなベンチだ。"
+				};
+				SetLines(lines, 1);
+			}
+			else if (strcmp(targetName, "時刻表") == 0)
+			{
+				const char* lines[] =
+				{
+					"古びた時刻表がぽつんと掲示されている。",
+					"",
+					"",
+					"紙は凍り付き、端のほうは風雪によって破れかけている。",
+					"記載された時刻の大半は雪や汚れで読み取れない。"
+				};
+				SetLines(lines, 5);
+			}
 		}
-		else if (strcmp(targetName, "待合室") == 0)
+		// 駅の外でみる
+		else if (place == PLACE_OUTSIDE)
 		{
-			const char* lines[] =
+			if (strcmp(targetName, "雪に埋もれた道路") == 0)
 			{
-				"誰もいない静かな待合室だ。"
-			};
-			SetLines(lines, 1);
-		}
-		else if (strcmp(targetName, "ベンチ") == 0) // 待合室
-		{
-			const char* lines[] =
+				const char* lines[] =
+				{
+					"道路は深い雪に覆われている。",
+					"この先へ進むのは難しそうだ。"
+				};
+				SetLines(lines, 2);
+			}
+			else if (strcmp(targetName, "駅舎") == 0)
 			{
-				"どこにでもあるようなベンチだ。"
-			};
-			SetLines(lines, 1);
-		}
-		if (strcmp(targetName, "自販機") == 0)
-		{
-			const char* lines[] =
-			{
-				"古びた自動販売機が置かれている。",
-				"",
-				"",
-				"外装は少し錆びつき、商品を照らすランプもいくつか消えている。"
-			};
-			SetLines(lines, 4);
-		}
-		else if (strcmp(targetName, "時刻表") == 0)
-		{
-			const char* lines[] =
-			{
-				"古びた時刻表がぽつんと掲示されている。",
-				"",
-				"",
-				"紙は凍り付き、端のほうは風雪によって破れかけている。",
-				"記載された時刻の大半は雪や汚れで読み取れない。"
-			};
-			SetLines(lines, 5);
+				const char* lines[] =
+				{
+					"駅舎の窓は割れている。"
+				};
+				SetLines(lines, 1);
+			}
 		}
 	}
 	else if (commandIndex == 1) // 調べる
 	{
-		if (strcmp(targetName, "掲示板") == 0)
+		// 駅で調べる
+		if (place == PLACE_STATION)
 		{
-			const char* lines[] =
+			if (strcmp(targetName, "駅名標") == 0)
 			{
-				"色褪せた紙が何枚も貼られている。",
-				"",
-				"",
-				"そのほとんどは、文字が読めない。"
-			};
-			SetLines(lines, 4);
+				const char* lines[] =
+				{
+					"駅名標には、白鷺駅と書かれている。",
+					"",
+					"",
+					"文字の一部ははがれ、錆びついている。"
+				};
+				SetLines(lines, 4);
+			}
+			else if (strcmp(targetName, "雪の上の足跡") == 0)
+			{
+				if (!eventTrigger)
+				{
+					// 初回
+					const char* lines[] =
+					{
+						"足跡を詳しく調べてみた。",
+						"足跡は線路の方向へ続いている。",
+						"しかし、その先を見てみると、",
+						"足跡は線路の途中で突然途切れていた。",
+						"",
+						"",
+						"今も雪が降り積もっているのに、ついさっきつけられたような足跡がある。"
+					};
+					SetLines(lines, 7);
+
+					eventTrigger = true;
+				}
+				else
+				{
+					const char* lines[] =
+					{
+						"もう一度、足跡を調べてみた。",
+						"やはり線路の途中で途切れている。"
+					};
+					SetLines(lines, 2);
+				}
+			}
+			else if (strcmp(targetName, "古い時計") == 0)
+			{
+				const char* lines[] =
+				{
+					"時計は3時17分を指している。",
+					"針は止まったまま、動く気配がない。"
+				};
+				SetLines(lines, 2);
+			}
 		}
-		else if (strcmp(targetName, "古いベンチ") == 0)
+		// 待合室で調べる
+		else if (place == PLACE_WAITINGROOM)
 		{
-			const char* lines[] =
+			if (strcmp(targetName, "自販機") == 0)
 			{
-				"深く雪が積もっている。"
-			};
-			SetLines(lines, 1);
+				const char* lines[] =
+				{
+					"自動販売機の扉を調べてみた。",
+					"電源は切れているが、内部に何か挟まっている。",
+					"",
+					"取り出すことはできそうにない。"
+				};
+				SetLines(lines, 4);
+			}
+			else if (strcmp(targetName, "掲示板") == 0)
+			{
+				const char* lines[] =
+				{
+					"古い掲示物の日付を確認した。",
+					"どれも三年前の日付で止まっている。"
+				};
+				SetLines(lines, 2);
+			}
+			else if (strcmp(targetName, "時刻表") == 0)
+			{
+				const char* lines[] =
+				{
+					"時刻表を詳しく調べてみた。",
+					"全ての列車に運休の印がついている。"
+				};
+				SetLines(lines, 2);
+			}
 		}
-		else if (strcmp(targetName, "古い時計") == 0)
+		// 駅の外
+		else if (place == PLACE_OUTSIDE)
 		{
-			const char* lines[] =
+			if (strcmp(targetName, "街灯") == 0)
 			{
-				"時計の針は止まっている。"
-			};
-			SetLines(lines, 1);
+				const char* lines[] =
+				{
+					"街灯は少し点滅している。",
+				};
+				SetLines(lines, 1);
+			}
+			else if (strcmp(targetName, "雪に埋もれた看板") == 0)
+			{
+				const char* lines[] =
+				{
+					"看板の雪を払ってみた。",
+					"かすれた文字で白鷺駅と書かれている。"
+				};
+				SetLines(lines, 2);
+			}
 		}
 	}
 	else if (commandIndex == 2) // 話す
 	{
-		const char* lines[] =
+		if (strcmp(targetName, "白瀬雪乃") == 0)
 		{
-			"静かにこちらを見つめている。"
-		};
-		SetLines(lines, 1);
+			const char* lines[] =
+			{
+				"零「...君は」",
+				"",
+				"",
+				"少女「また会えたね」",
+				"",
+				"",
+				"零「夢に出てきたのは君だったのか」",
+				"",
+				"",
+				"少女「そうだよ」",
+				"",
+				"",
+				"零「君は何者なんだ？」",
+				"",
+				"",
+				"少女「白瀬雪乃」",
+				"",
+				"",
+				"零「どうして俺の夢に出てきた？」",
+				"",
+				"",
+				"雪乃「あなたが、ここへ来ることを知っていたから」",
+				"",
+				"",
+				"零「未来が見えるのか？」",
+				"",
+				"",
+				"雪乃「そうかもね。でも、未来は一つじゃない」",
+				"雪乃はホームの先を見つめた。",
+				"",
+				"雪乃「この街で起きていることには理由がある。",
+				"南にある研究施設へ行って」",
+				"",
+				"零「研究施設？」",
+				"",
+				"",
+				"雪乃「そこに行けば、きっと分かる」",
+				"",
+				"",
+				"零「君も一緒に来てくれないか？」",
+				"",
+				"",
+				"雪乃「私は、ここにいなければならないの」",
+				"",
+				"",
+				"零「どうして？」",
+				"",
+				"",
+				"雪乃「......まだ、終わっていないから」",
+				"雪乃は少しだけ笑った。",
+				"",
+				"雪乃「明日は、雪が止むよ」",
+				"",
+				"",
+				"その言葉を最後に、彼女の姿は雪の中へ消えていった。",
+				"",
+				"",
+				"零「待ってくれ！」",
+				"返事はなかった。",
+				"待合室には、零だけが残されていた。"
+			};
+			SetLines(lines, 60);
+		}
 	}
 	else if (commandIndex == 3) // 移動
 	{
@@ -161,7 +335,7 @@ void MessageSystem::SetMessage(int commandIndex, const char* targetName)
 	}
 
 	// 該当する文章がなかった場合
-	if (finished)
+	if (finished) // !messagefound
 	{
 		const char* lines[] =
 		{
@@ -234,4 +408,10 @@ void MessageSystem::Draw()
 bool MessageSystem::IsFinished()
 {
 	return finished;
+}
+
+// 
+bool MessageSystem::IsEventTrigger()
+{
+	return eventTrigger;
 }
