@@ -41,7 +41,8 @@ const char* waitingRoomMoveTargets[] =
 const char* outsideMoveTargets[] =
 {
 	"待合室",
-	"駅のホーム"
+	"駅のホーム",
+	"地下居住区"
 };
 //
 //// 4 持ち物
@@ -195,7 +196,7 @@ void TargetSystem::SetTargets(int commandIndex, bool eventTrigger)
 			break;
 		case PLACE_OUTSIDE:
 			targets = outsideMoveTargets;
-			targetCount = 2;
+			targetCount = 3;
 			break;
 		}
 		break;

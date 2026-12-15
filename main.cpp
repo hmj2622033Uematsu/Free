@@ -23,6 +23,11 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	int station = LoadGraph("image/Station.png");
 	int waitingRoom = LoadGraph("image/WaitingRoom.png");
 	int outside = LoadGraph("image/Outside.png");
+	int shelter = LoadGraph("image/Shelter.png");
+	int live = LoadGraph("image/LivingArea.png");
+
+	// キャラ画像
+	int yukino = LoadGraph("image/Yukino.png");
 
 	// 最初の背景
 	int backGroundHandle = outside;
@@ -44,6 +49,11 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 
 		ClearDrawScreen(); // 画面をクリアする
 		DrawExtendGraph(35, 30, 683, 438, backGroundHandle, true); // 背景を描画
+		// 足跡確認後、待合室にいる場合のみ表示
+		if (target.GetCurrentPlace() == PLACE_WAITINGROOM && message.IsEventTrigger())
+		{
+			DrawExtendGraph(420, 150, 660, 450, yukino, true);
+		}
 		DrawGraph(0, 0, frame, true); // UIフレームを描画
 
 		// メッセージ画面
@@ -135,7 +145,11 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 						backGroundHandle = outside;
 						target.SetPlace(PLACE_OUTSIDE);
 					}
-					
+					else if (strcmp(selectedTargetName, "地下居住区") == 0)
+					{
+						backGroundHandle = shelter;
+						target.SetPlace(PLACE_SHELTER);
+					}
 				}
 
 				// メッセージを設定
