@@ -37,8 +37,14 @@ const char* waitingRoomMoveTargets[] =
 	"駅のホーム",
 	"駅の外"
 };
-// 駅の外から移動
-const char* outsideMoveTargets[] =
+// イベント前駅の外から移動
+const char* outsideMoveTargetsBefore[] =
+{
+	"待合室",
+	"駅のホーム"
+};
+// イベント後駅の外から移動
+const char* outsideMoveTargetsAfter[] =
 {
 	"待合室",
 	"駅のホーム",
@@ -122,7 +128,7 @@ TargetSystem::TargetSystem()
 }
 
 // 対象を設定
-void TargetSystem::SetTargets(int commandIndex, bool eventTrigger)
+void TargetSystem::SetTargets(int commandIndex, bool eventTrigger, bool TalkFinished)
 {
 	selectTarget = 0;
 
@@ -168,7 +174,7 @@ void TargetSystem::SetTargets(int commandIndex, bool eventTrigger)
 		break;
 
 	case 2: // 話す
-		if (currentPlace == PLACE_WAITINGROOM && eventTrigger)
+		if (currentPlace == PLACE_WAITINGROOM && eventTrigger && !TalkFinished)
 		{
 			// 足跡イベントを見た後、待合室に現れる
 			targets = talkTargets;
@@ -195,8 +201,17 @@ void TargetSystem::SetTargets(int commandIndex, bool eventTrigger)
 			targetCount = 2;
 			break;
 		case PLACE_OUTSIDE:
-			targets = outsideMoveTargets;
-			targetCount = 3;
+			if (TalkFinished)
+			{
+				targets = outsideMoveTargetsAfter;
+				targetCount = 3;
+			}
+			else
+			{
+				// 会話終了前
+				targets = outsideMoveTargetsBefore;
+				targetCount = 2;
+			}
 			break;
 		}
 		break;

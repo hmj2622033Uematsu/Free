@@ -26,8 +26,12 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	int shelter = LoadGraph("image/Shelter.png");
 	int live = LoadGraph("image/LivingArea.png");
 
-	// キャラ画像
+	// キャラ
 	int yukino = LoadGraph("image/Yukino.png");
+
+	bool yukiFinished  = false; // 会話が終了したか
+	bool yukiTalking = false; // 雪乃と会話中か
+
 
 	// 最初の背景
 	int backGroundHandle = outside;
@@ -50,7 +54,7 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 		ClearDrawScreen(); // 画面をクリアする
 		DrawExtendGraph(35, 30, 683, 438, backGroundHandle, true); // 背景を描画
 		// 足跡確認後、待合室にいる場合のみ表示
-		if (target.GetCurrentPlace() == PLACE_WAITINGROOM && message.IsEventTrigger())
+		if (target.GetCurrentPlace() == PLACE_WAITINGROOM && message.IsEventTrigger() && !yukiFinished)
 		{
 			DrawExtendGraph(420, 150, 660, 450, yukino, true);
 		}
@@ -69,6 +73,12 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 			if (message.IsFinished())
 			{
 				messageMode = false;
+				
+				if (yukiTalking)
+				{
+					yukiTalking = false;
+					yukiFinished = true;
+				}
 
 				// コマンドシステムのキー状態をリセット
 				command.ResetKeyState();
@@ -84,7 +94,7 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 			if (command.IsDecided())
 			{
 				// 選択したコマンドに対応する対象を設定
-				target.SetTargets(command.GetSelectCommand(), message.IsEventTrigger());
+				target.SetTargets(command.GetSelectCommand(), message.IsEventTrigger(), yukiFinished);
 
 				// 対象選択画面へ切り替え
 				targetMode = true;
@@ -152,9 +162,16 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 					}
 				}
 
+				// 
+				if (strcmp(selectedTargetName, "白瀬雪乃") == 0)
+				{
+					yukiTalking = true;
+				}
+
+
 				// メッセージを設定
 				message.SetMessage(target.GetCurrentPlace(), command.GetSelectCommand(), selectedTargetName);
-
+			
 				// メッセージ画面へ切り替え
 				messageMode = true;
 				targetMode = false;

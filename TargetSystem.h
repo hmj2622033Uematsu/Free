@@ -34,7 +34,7 @@ public:
 	int GetCurrentPlace();
 
 	// コマンドに応じた対象を設定
-	void SetTargets(int commandIndex, bool eventTrigger);
+	void SetTargets(int commandIndex, bool eventTrigger, bool TalkFinished);
 
 	// 対象の更新
 	void Update();
