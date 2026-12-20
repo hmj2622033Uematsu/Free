@@ -128,6 +128,39 @@ void MessageSystem::SetMessage(int place, int commandIndex, const char* targetNa
 				SetLines(lines, 1);
 			}
 		}
+		// 地下居住区で見る
+		else if (place == PLACE_SHELTER)
+		{
+			if (strcmp(targetName, "居住区の通路") == 0)
+			{
+				const char* lines[] =
+				{
+					"居住区の通路には、誰の声もない。",
+					"いつも聞こえていた住民たちの声も聞こえない。"
+				};
+				SetLines(lines, 2);
+			}
+			else if (strcmp(targetName, "配給掲示板") == 0)
+			{
+				const char* lines[] =
+				{
+					"配給掲示板には、住民の名前が並んでいる。",
+					"",
+					"",
+					"しかし、今日の配給予定日は空白になっている。"
+				};
+				SetLines(lines, 4);
+			}
+			else if (strcmp(targetName, "非常灯") == 0)
+			{
+				const char* lines[] =
+				{
+					"非常灯が弱々しく点滅している。",
+					"施設の電力が不安定になっているようだ。"
+				};
+				SetLines(lines, 2);
+			}
+		}
 	}
 	else if (commandIndex == 1) // 調べる
 	{
@@ -236,6 +269,47 @@ void MessageSystem::SetMessage(int place, int commandIndex, const char* targetNa
 					"かすれた文字で白鷺駅と書かれている。"
 				};
 				SetLines(lines, 2);
+			}
+		}
+		// 地下居住区で調べる
+		else if (place == PLACE_SHELTER)
+		{
+			if (strcmp(targetName, "配給掲示板") == 0)
+			{
+				const char* lines[] =
+				{
+					"掲示板を詳しく調べてみた。",
+					"住民の名前の横には、配給済みの印がある。",
+					"",
+					"しかし、一部の住民の名前には印がついていない。"
+				};
+				SetLines(lines, 4);
+			}
+			else if (strcmp(targetName, "備蓄棚") == 0)
+			{
+				const char* lines[] =
+				{
+					"備蓄棚には食料が残されている。",
+					"誰かが急いで立ち去ったように見える。"
+				};
+				SetLines(lines, 2);
+			}
+			else if (strcmp(targetName, "管理端末") == 0)
+			{
+				const char* lines[] =
+				{
+					"管理端末の画面はまだ点灯している。",
+					"さらに、未確認のデータが一つ残っている。",
+					"",
+					"「零へ」",
+					"「もしこのデータを見ているなら、もうここには誰もいないはずだ。」",
+					"「南へ行け。地下にあるものを見つけろ。」",
+					"「そして、彼女を信じるな。」",
+					"",
+					"",
+					"「白瀬雪乃は、もう死んでいる。」"
+				};
+				SetLines(lines, 10);
 			}
 		}
 	}

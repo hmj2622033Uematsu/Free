@@ -105,8 +105,20 @@ const char* outsideSearchTargets[] =
 	"雪に埋もれた看板",
 	"街灯"
 };
-
-
+// 地下居住区で見る
+const char* shelterLookTargets[] =
+{
+	"居住区の通路",
+	"配給掲示板",
+	"非常灯"
+};
+// 地下居住区で調べる 
+const char* shelterSearchTargets[] =
+{
+	"配給掲示板",
+	"備蓄棚",
+	"管理端末"
+};
 
 // コンストラクタ
 TargetSystem::TargetSystem()
@@ -151,6 +163,10 @@ void TargetSystem::SetTargets(int commandIndex, bool eventTrigger, bool TalkFini
 			targets = outsideLookTargets;
 			targetCount = 2;
 			break;
+		case PLACE_SHELTER:
+			targets = shelterLookTargets;
+			targetCount = 3;
+			break;
 		}
 		break;
 
@@ -169,6 +185,10 @@ void TargetSystem::SetTargets(int commandIndex, bool eventTrigger, bool TalkFini
 		case PLACE_OUTSIDE:
 			targets = outsideSearchTargets;
 			targetCount = 2;
+			break;
+		case PLACE_SHELTER:
+			targets = shelterSearchTargets;
+			targetCount = 3;
 			break;
 		}
 		break;
