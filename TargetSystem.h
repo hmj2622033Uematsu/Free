@@ -51,6 +51,8 @@ public:
 	// キャンセルしたか確認
 	bool IsCanceled();
 
+	// 開始時の初期化
+	void StartNewGame();
 
 	// 選択中の対象番号を取得
 	int GetSelectedTarget();

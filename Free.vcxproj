@@ -139,11 +139,13 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MessageSystem.cpp" />
     <ClCompile Include="TargetSystem.cpp" />
+    <ClCompile Include="TitleSystem.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="CommandSystem.h" />
     <ClInclude Include="MessageSystem.h" />
     <ClInclude Include="TargetSystem.h" />
+    <ClInclude Include="TitleSystem.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

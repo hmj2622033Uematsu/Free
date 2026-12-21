@@ -3,6 +3,7 @@
 #include "CommandSystem.h"
 #include "TargetSystem.h"
 #include "MessageSystem.h"
+#include "TitleSystem.h"
 
 const int WIDTH = 960, HEIGHT = 640; // ウィンドウの幅と高さのピクセル数
 
@@ -40,13 +41,25 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	CommandSystem command;
 	TargetSystem target;
 	MessageSystem message;
+	TitleSystem title;
 
 	// 画面状態
 	bool targetMode = false;
 	bool messageMode = false;
 
+	bool titleMode = false;
+	bool titleKeyPrev = false;
+
 	// 最後に決定した対象
 	const char* selectedTargetName = nullptr;
+
+	// noti
+
+	int titleSelect = 0;
+
+	bool titleUpPrev = false;
+	bool titleDownPrev = false;
+	bool titleEnterPrev = false;
 
 	while (1) // メインループ
 	{
@@ -59,6 +72,52 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 			DrawExtendGraph(420, 150, 660, 450, yukino, true);
 		}
 		DrawGraph(0, 0, frame, true); // UIフレームを描画
+
+		// タイトル画面
+		if (titleMode)
+		{
+			title.Update();
+			title.Draw();
+
+			// 第一章
+			if (title.IsStartSelected())
+			{
+				titleMode = false; // タイトル画面を終了
+
+				// 現在地、選択状態を初期化
+				target.StartNewGame();
+
+				// コマンド選択を初期化
+				command.StartNewGame();
+				
+				// メッセージを初期化
+				message.Reset();
+
+				// 背景を初期位置に戻す
+				backGroundHandle = outside;
+
+				// 画面状態を初期化
+				targetMode = false;
+				messageMode = false;
+
+				// 選択中の対象を解除
+				selectedTargetName = nullptr;
+
+				// 雪乃会話状態を初期化
+				yukiTalking = false;
+				yukiFinished = false;
+			}
+
+			// 終了
+			if (title.IsExitSelected())
+			{
+				break;
+			}
+
+			ScreenFlip();
+			WaitTimer(16);
+			continue;
+		}
 
 		// メッセージ画面
 		if (messageMode)
@@ -73,8 +132,15 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 			if (message.IsFinished())
 			{
 				messageMode = false;
+
+				// 一章終了後タイトルへ
+				if (message.IsChapterEnd())
+				{
+					titleMode = true;
+					title.ResetKeyState(); // キー状態のリセット
+				}
 				
-				if (yukiTalking)
+				if (yukiTalking) // 雪乃会話したら
 				{
 					yukiTalking = false;
 					yukiFinished = true;

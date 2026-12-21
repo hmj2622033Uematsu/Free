@@ -359,6 +359,16 @@ void TargetSystem::Reset()
 	enterKeyPrev = true;
 }
 
+// 開始時の初期化
+void TargetSystem::StartNewGame()
+{
+	// 開始地点
+	currentPlace = PLACE_OUTSIDE;
+
+	// 対象選択状態をリセット
+	Reset();
+}
+
 // 決定確認
 bool TargetSystem::IsDecided()
 {

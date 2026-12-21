@@ -15,6 +15,8 @@ private:
 
 	bool eventTrigger = false;
 
+	bool chapterEnd = false;
+
 	// メッセージを設定する補助関数
 	void SetLines(const char* lines[], int count);
 public:
@@ -24,11 +26,15 @@ public:
 	void SetMessage(int place, int comandIndex, const char* targetName);
 
 	bool IsEventTrigger();
+	bool IsChapterEnd();
 
 	// 更新
 	void Update();
 	// 描画
 	void Draw();
+	// ゲーム開始時の初期化
+	void Reset();
+
 
 	// メッセージ終了確認
 	bool IsFinished();

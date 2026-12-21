@@ -310,6 +310,7 @@ void MessageSystem::SetMessage(int place, int commandIndex, const char* targetNa
 					"「白瀬雪乃は、もう死んでいる。」"
 				};
 				SetLines(lines, 10);
+				chapterEnd = true;
 			}
 		}
 	}
@@ -478,6 +479,24 @@ void MessageSystem::Draw()
 	}
 }
 
+// ゲーム開始時の初期化
+void MessageSystem::Reset()
+{
+	for (int i = 0; i < MAX_LINES; i++)
+	{
+		messageLines[i] = nullptr;
+	}
+
+	lineCount = 0;
+	currentPage = 0;
+
+	enterKeyPrev = false;
+	finished = false;
+
+	eventTrigger = false;
+	chapterEnd = false;
+}
+
 // メッセージ終了確認
 bool MessageSystem::IsFinished()
 {
@@ -488,4 +507,9 @@ bool MessageSystem::IsFinished()
 bool MessageSystem::IsEventTrigger()
 {
 	return eventTrigger;
+}
+
+bool MessageSystem::IsChapterEnd()
+{
+	return chapterEnd;
 }

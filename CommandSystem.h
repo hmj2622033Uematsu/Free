@@ -42,5 +42,8 @@ public:
 
 	// コマンド決定の確認
 	bool IsDecided();
+
+	// 開始時の初期化
+	void StartNewGame();
 }
 ;

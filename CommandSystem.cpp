@@ -72,7 +72,7 @@ void CommandSystem::Draw()
 	DrawString(550, 575, "←→ : 選択", GetColor(255, 255, 255));
 }
 
-void CommandSystem::ResetKeyState()
+void CommandSystem::ResetKeyState() // キー状態のリセット
 {
 	//enterKeyPrev = CheckHitKey(KEY_INPUT_RETURN);
 	leftKeyPrev = CheckHitKey(KEY_INPUT_LEFT);
@@ -80,6 +80,14 @@ void CommandSystem::ResetKeyState()
 
 	// enterキーの連続入力を防ぐ
 	enterKeyPrev = true;
+}
+
+// 開始時の初期化
+void CommandSystem::StartNewGame()
+{
+	selectCommand = 0;
+	decision = false;
+	ResetKeyState();
 }
 
 // 選択中のコマンドを取得
