@@ -17,6 +17,8 @@ private:
 
 	bool chapterEnd = false;
 
+	bool endingMode = false;
+
 	// メッセージを設定する補助関数
 	void SetLines(const char* lines[], int count);
 public:
@@ -35,7 +37,10 @@ public:
 	// ゲーム開始時の初期化
 	void Reset();
 
-
 	// メッセージ終了確認
 	bool IsFinished();
+
+	// エンディングメッセージ
+	void StartEnding();
+	bool IsEnding();
 };

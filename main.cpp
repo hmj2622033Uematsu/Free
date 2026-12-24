@@ -4,6 +4,7 @@
 #include "TargetSystem.h"
 #include "MessageSystem.h"
 #include "TitleSystem.h"
+#include "TransitionSystem.h"
 
 const int WIDTH = 960, HEIGHT = 640; // ウィンドウの幅と高さのピクセル数
 
@@ -42,6 +43,7 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	TargetSystem target;
 	MessageSystem message;
 	TitleSystem title;
+	TransitionSystem transition;
 
 	// 画面状態
 	bool targetMode = false;
@@ -52,14 +54,6 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 
 	// 最後に決定した対象
 	const char* selectedTargetName = nullptr;
-
-	// noti
-
-	int titleSelect = 0;
-
-	bool titleUpPrev = false;
-	bool titleDownPrev = false;
-	bool titleEnterPrev = false;
 
 	while (1) // メインループ
 	{
@@ -92,6 +86,9 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 				
 				// メッセージを初期化
 				message.Reset();
+
+				// 画面遷移状態
+				transition.Reset();
 
 				// 背景を初期位置に戻す
 				backGroundHandle = outside;
@@ -131,21 +128,34 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 			// メッセージ終了
 			if (message.IsFinished())
 			{
-				messageMode = false;
-
-				// 一章終了後タイトルへ
+				// 管理端末のイベントが終了した場合
 				if (message.IsChapterEnd())
 				{
+					// 画面遷移を開始
+					transition.Start(1500);
+				}
+				// エンディング文章が終了した場合
+				else if (message.IsEnding())
+				{
+					messageMode = false;
+
+					// タイトルへ
 					titleMode = true;
 					title.ResetKeyState(); // キー状態のリセット
+					command.ResetKeyState();
 				}
-				
-				if (yukiTalking) // 雪乃会話したら
+				// 通常のメッセージが終了した場合
+				else
 				{
-					yukiTalking = false;
-					yukiFinished = true;
-				}
+					messageMode = false;
 
+					if (yukiTalking) // 雪乃会話したら
+					{
+						yukiTalking = false;
+						yukiFinished = true;
+					}
+				}
+			
 				// コマンドシステムのキー状態をリセット
 				command.ResetKeyState();
 			}
@@ -228,7 +238,7 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 					}
 				}
 
-				// 
+				// 雪乃と会話
 				if (strcmp(selectedTargetName, "白瀬雪乃") == 0)
 				{
 					yukiTalking = true;
@@ -249,6 +259,23 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 			target.Draw();
 
 		}
+
+		// 画面遷移の更新
+		if (transition.IsActive())
+		{
+			if (transition.Update())
+			{
+				// 暗転後の待機が終わったらエンディング開始
+				if (message.IsChapterEnd())
+				{
+					message.StartEnding();
+					command.ResetKeyState();
+				}
+			}
+		}
+
+		// 画面遷移の描画
+		transition.Draw();
 
 		ScreenFlip(); // 裏画面の内容を表画面に反映させる
 		WaitTimer(16);

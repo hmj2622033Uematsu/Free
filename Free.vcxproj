@@ -146,6 +146,7 @@
     <ClInclude Include="MessageSystem.h" />
     <ClInclude Include="TargetSystem.h" />
     <ClInclude Include="TitleSystem.h" />
+    <ClInclude Include="TransitionSystem.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

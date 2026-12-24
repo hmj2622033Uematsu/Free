@@ -495,6 +495,7 @@ void MessageSystem::Reset()
 
 	eventTrigger = false;
 	chapterEnd = false;
+	endingMode = false;
 }
 
 // メッセージ終了確認
@@ -503,13 +504,47 @@ bool MessageSystem::IsFinished()
 	return finished;
 }
 
-// 
+// イベント
 bool MessageSystem::IsEventTrigger()
 {
 	return eventTrigger;
 }
 
+// 終わる
 bool MessageSystem::IsChapterEnd()
 {
 	return chapterEnd;
+}
+
+// エンディング文章を開始
+void MessageSystem::StartEnding()
+{
+	const char* lines[] =
+	{
+		"零は一晩すると、居住区を出た。",
+		"",
+		"",
+		"雪は降っていない。",
+		"昨日までの雪が嘘のように、街は静まり返っていた。",
+		"",
+		"雪乃は何者なのか。",
+		"なぜ自分の夢に現れるのか。",
+		"そして、三年前に何があったのか。",
+		"答えは南の研究施設にあると信じ、",
+		"零は歩き出した。"
+	};
+
+	endingMode = true;
+	chapterEnd = false;
+
+	SetLines(lines, 11);
+
+	// enterキーの連続入力を防ぐ
+	enterKeyPrev = true;
+}
+
+// エンディング中か確認
+bool MessageSystem::IsEnding()
+{
+	return endingMode;
 }
