@@ -27,6 +27,7 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	int outside = LoadGraph("image/Outside.png");
 	int shelter = LoadGraph("image/Shelter.png");
 	int live = LoadGraph("image/LivingArea.png");
+	int end1 = LoadGraph("image/end1.png");
 
 	// キャラ
 	int yukino = LoadGraph("image/Yukino.png");
@@ -50,7 +51,7 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	bool messageMode = false;
 
 	bool titleMode = false;
-	bool titleKeyPrev = false;
+	bool toTitle = false; // タイトル画面へ戻る演出中か
 
 	// 最後に決定した対象
 	const char* selectedTargetName = nullptr;
@@ -139,9 +140,10 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 				{
 					messageMode = false;
 
-					// タイトルへ
-					titleMode = true;
-					title.ResetKeyState(); // キー状態のリセット
+					// タイトルへ戻る際暗転
+					transition.Start(500);
+					toTitle = true;
+
 					command.ResetKeyState();
 				}
 				// 通常のメッセージが終了した場合
@@ -159,6 +161,10 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 				// コマンドシステムのキー状態をリセット
 				command.ResetKeyState();
 			}
+		}
+		else if (transition.IsActive()) // 暗転中は何も表示しない
+		{
+			// 何も表示しない
 		}
 		// コマンド画面
 		else if (!targetMode)
@@ -185,7 +191,7 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 			//// 前回決定した対象を表示
 			//if (selectedTargetName != nullptr)
 			//{
-			//	DrawString(30, 410, selectedTargetName, GetColor(255, 255, 255));
+			//	DrawString(750, 300, selectedTargetName, GetColor(255, 255, 255));
 			//}
 		}
 		// 対象選択画面
@@ -193,7 +199,6 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 		{
 			// 対象更新
 			target.Update();
-
 
 			// Escでコマンド画面に戻る
 			if (target.IsCanceled())
@@ -268,8 +273,19 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 				// 暗転後の待機が終わったらエンディング開始
 				if (message.IsChapterEnd())
 				{
+					backGroundHandle = end1; // エンディング用の背景に変更
+
 					message.StartEnding();
 					command.ResetKeyState();
+				}
+
+				// タイトルへ行く際暗転
+				if (toTitle)
+				{
+					titleMode = true;
+					title.ResetKeyState();
+
+					toTitle = false;
 				}
 			}
 		}
