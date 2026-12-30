@@ -88,15 +88,18 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 				// メッセージを初期化
 				message.Reset();
 
+				// オープニング開始
+				message.StartOpening();
+
+				// 画面状態を初期化
+				targetMode = false;
+				messageMode = true;
+
 				// 画面遷移状態
 				transition.Reset();
 
 				// 背景を初期位置に戻す
 				backGroundHandle = outside;
-
-				// 画面状態を初期化
-				targetMode = false;
-				messageMode = false;
 
 				// 選択中の対象を解除
 				selectedTargetName = nullptr;
@@ -144,6 +147,15 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 					transition.Start(500);
 					toTitle = true;
 
+					command.ResetKeyState();
+				}
+				// オープニングが終了した場合
+				else if (message.IsOpening())
+				{
+					messageMode = false;
+					targetMode = false;
+
+					// コマンドのキー状態をリセット
 					command.ResetKeyState();
 				}
 				// 通常のメッセージが終了した場合

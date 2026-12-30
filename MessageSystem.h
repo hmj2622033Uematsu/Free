@@ -17,6 +17,8 @@ private:
 
 	bool chapterEnd = false;
 
+	bool openingMode = false;
+
 	bool endingMode = false;
 
 	// メッセージを設定する補助関数
@@ -39,6 +41,10 @@ public:
 
 	// メッセージ終了確認
 	bool IsFinished();
+
+	// オープニング
+	void StartOpening();
+	bool IsOpening();
 
 	// エンディングメッセージ
 	void StartEnding();

@@ -3,7 +3,7 @@
 #include "TargetSystem.h"
 #include <string.h>
 
-// 
+// (コンストラクタ
 MessageSystem::MessageSystem()
 {
 	lineCount = 0;
@@ -11,6 +11,8 @@ MessageSystem::MessageSystem()
 
 	enterKeyPrev = false;
 	finished = true;
+
+	openingMode = false;
 }
 
 // メッセージを設定する補助関数
@@ -38,6 +40,8 @@ void MessageSystem::SetLines(const char* lines[], int count)
 // メッセージを設定
 void MessageSystem::SetMessage(int place, int commandIndex, const char* targetName)
 {
+	openingMode = false;
+
 	// コマンドと対象に応じて文章を変更
 	if (commandIndex == 0) // 見る
 	{
@@ -422,6 +426,18 @@ void MessageSystem::SetMessage(int place, int commandIndex, const char* targetNa
 
 }
 
+// オープニング開始
+void MessageSystem::StartOpening()
+{
+	openingMode = true;
+
+	const char* lines[] =
+	{
+		"毒電波"
+	};
+	SetLines(lines, 1);
+}
+
 // 更新
 void MessageSystem::Update()
 {
@@ -495,6 +511,7 @@ void MessageSystem::Reset()
 
 	eventTrigger = false;
 	chapterEnd = false;
+	openingMode = false;
 	endingMode = false;
 }
 
@@ -547,4 +564,10 @@ void MessageSystem::StartEnding()
 bool MessageSystem::IsEnding()
 {
 	return endingMode;
+}
+
+// オープニング中か確認
+bool MessageSystem::IsOpening()
+{
+	return openingMode;
 }
