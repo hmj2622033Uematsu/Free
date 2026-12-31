@@ -27,6 +27,10 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	int outside = LoadGraph("image/Outside.png");
 	int shelter = LoadGraph("image/Shelter.png");
 	int live = LoadGraph("image/LivingArea.png");
+	int opHome = LoadGraph("image/opHome.png");
+	int opYukino = LoadGraph("image/opYukino.png");
+	int opShelter = LoadGraph("image/opShelter.png");
+	int opStreet = LoadGraph("image/opStreet.png");
 	int end1 = LoadGraph("image/end1.png");
 
 	// キャラ
@@ -50,8 +54,9 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	bool targetMode = false;
 	bool messageMode = false;
 
-	bool titleMode = false;
+	bool titleMode = true;
 	bool toTitle = false; // タイトル画面へ戻る演出中か
+
 
 	// 最後に決定した対象
 	const char* selectedTargetName = nullptr;
@@ -60,6 +65,17 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 	{
 
 		ClearDrawScreen(); // 画面をクリアする
+		//オープニング中の背景切り替え
+		if (message.IsOpening())
+		{
+			int stage = message.GetOpeningBackgroundState();
+
+			if (stage == 0)backGroundHandle = opHome;
+			else if (stage == 1)backGroundHandle = opYukino;
+			else if (stage == 2)backGroundHandle = opShelter;
+			else if (stage == 3)backGroundHandle = opStreet;
+			else if (stage == 4)backGroundHandle = outside;
+		}
 		DrawExtendGraph(35, 30, 683, 438, backGroundHandle, true); // 背景を描画
 		// 足跡確認後、待合室にいる場合のみ表示
 		if (target.GetCurrentPlace() == PLACE_WAITINGROOM && message.IsEventTrigger() && !yukiFinished)

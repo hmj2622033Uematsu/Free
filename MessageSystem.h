@@ -4,7 +4,7 @@ class MessageSystem
 {
 private:
 	// メッセージを保存する配列
-	static const int MAX_LINES = 100;
+	static const int MAX_LINES = 146;
 	const char* messageLines[MAX_LINES];
 
 	int lineCount;
@@ -19,7 +19,10 @@ private:
 
 	bool openingMode = false;
 
+	int openingBackgroundState = 0;
+
 	bool endingMode = false;
+
 
 	// メッセージを設定する補助関数
 	void SetLines(const char* lines[], int count);
@@ -45,6 +48,7 @@ public:
 	// オープニング
 	void StartOpening();
 	bool IsOpening();
+	int GetOpeningBackgroundState();
 
 	// エンディングメッセージ
 	void StartEnding();
